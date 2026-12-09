@@ -1,0 +1,35 @@
+name: DELTA MELODY ENGINE - Windows VST3 Build
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build VST3 Windows x64
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install CMake
+        uses: lukka/get-cmake@latest
+
+      - name: Configure project
+        run: cmake -B build -S . -A x64
+
+      - name: Build VST3 Release
+        run: cmake --build build --config Release --target DELTA_MELODY_ENGINE_VST3
+
+      - name: Upload VST3 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DELTA-MELODY-ENGINE-Windows-VST3
+          path: build/DELTA_MELODY_ENGINE_artefacts/Release/VST3/
+          if-no-files-found: error 
